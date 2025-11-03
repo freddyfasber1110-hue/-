@@ -1,0 +1,70 @@
+import pygame
+from pygame.locals import *
+
+# Размер окна
+WIDTH, HEIGHT = 800, 400
+FPS = 60
+
+# Физические характеристики
+PLAYER_SIZE = 50
+GRAVITY = 0.5
+JUMP_POWER = 10
+
+# Функция для отображения текста на экране
+def text_objects(text, font):
+    textSurface = font.render(text, True, (0, 0, 0))
+    return textSurface, textSurface.get_rect()
+
+# Основная игра
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption("Микеланджело Adventure")
+    clock = pygame.time.Clock()
+
+    # Координаты игрока
+    player_x = WIDTH // 10
+    player_y = HEIGHT - PLAYER_SIZE
+    velocity_y = 0
+    on_ground = True
+
+    running = True
+    while running:
+        for event in pygame.event.get():
+            if event.type == QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE):
+                running = False
+
+        # Получаем состояние клавиш
+        keys = pygame.key.get_pressed()
+        if keys[K_RIGHT]:
+            player_x += 5
+        elif keys[K_LEFT]:
+            player_x -= 5
+
+        # Прыжок
+        if keys[K_SPACE] and on_ground:
+            velocity_y = -JUMP_POWER
+            on_ground = False
+
+        # Падение под действием гравитации
+        if not on_ground:
+            velocity_y += GRAVITY
+            player_y += velocity_y
+
+        # Проверка столкновения с полом
+        if player_y >= HEIGHT - PLAYER_SIZE:
+            player_y = HEIGHT - PLAYER_SIZE
+            velocity_y = 0
+            on_ground = True
+
+        # Отрисовка сцены
+        screen.fill((173, 216, 230))  # Голубой фон неба
+        pygame.draw.rect(screen, (0, 168, 107), (player_x, player_y, PLAYER_SIZE, PLAYER_SIZE))  # Рисуем Микеланджело
+
+        pygame.display.flip()
+        clock.tick(FPS)
+
+    pygame.quit()
+
+if __name__ == "__main__":
+    main()
